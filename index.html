@@ -1,0 +1,138 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="theme-color" content="#101827">
+<title>GTA 7 — Zooy</title>
+<style>
+:root{--bg:#101827;--panel:#172438;--line:#344761;--cyan:#32d9e8;--gold:#ffd36b}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:#f4f7fb;font-family:Tahoma,Arial,sans-serif}
+button{font:inherit;color:white;background:#253750;border:1px solid #49617e;border-radius:12px;padding:12px 16px;cursor:pointer}
+button:active{transform:scale(.98)}button.primary{background:#087e9d;border-color:#24bfd1;font-weight:bold}
+.wrap{max-width:1100px;margin:auto;padding:14px}.top{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:12px}
+.brand{font-size:clamp(22px,4vw,34px);font-weight:900;letter-spacing:1px}.brand span{color:var(--cyan)}.sub{font-size:11px;color:#a8bed2;letter-spacing:2px}
+.hud{display:flex;gap:8px;flex-wrap:wrap}.chip,.panel{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:10px 13px}
+.gamebox{position:relative;overflow:hidden;border:1px solid #40536c;border-radius:18px;background:#243c4d}
+canvas{display:block;width:100%;height:auto;aspect-ratio:16/10;touch-action:none}
+.overlay{position:absolute;inset:0;background:linear-gradient(130deg,#07111eee,#111d2ceF);display:flex;align-items:center;justify-content:center;text-align:center;padding:18px;z-index:3}
+.dialog{width:min(460px,100%);background:#172438ed;border:1px solid #49617e;border-radius:20px;padding:24px;box-shadow:0 20px 70px #0009}
+.dialog h1{font-size:clamp(32px,8vw,54px);margin:5px 0;color:#fff}.dialog h1 span{color:var(--cyan)}
+.dialog p{color:#bdcddd;line-height:1.9;font-size:14px}.actions{display:flex;gap:9px;justify-content:center;flex-wrap:wrap;margin-top:16px}
+.hidden{display:none!important}.small{font-size:12px;color:#a9bdd0;line-height:1.8}
+.settings{display:grid;gap:14px;text-align:right}.setting{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:10px 0;border-bottom:1px solid #ffffff18}
+input[type=range]{width:130px;accent-color:var(--cyan)}select{background:#263950;color:white;border:1px solid #506680;border-radius:8px;padding:8px}
+.below{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-top:12px}
+.controls{display:grid;grid-template-columns:repeat(3,52px);gap:6px;direction:ltr;touch-action:none}
+.controls button{height:46px;padding:4px;font-size:19px;user-select:none;touch-action:none}
+.credit{color:#a7bacd;font-size:12px}.credit b{color:var(--gold);letter-spacing:1px}
+#toast{position:absolute;bottom:14px;left:50%;transform:translateX(-50%);background:#081321dd;padding:9px 14px;border-radius:20px;font-size:12px;white-space:nowrap;z-index:2;pointer-events:none}
+@media(max-width:600px){.wrap{padding:9px}.dialog{padding:18px}.below{justify-content:center}.hud{font-size:12px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+ <header class="top">
+  <div><div class="brand">GTA <span>7</span></div><div class="sub">OPEN CITY • ADVENTURE</div></div>
+  <div class="hud"><div class="chip">💎 کریستال: <b id="score">0</b>/8</div><div class="chip">⭐ مرحله: <b id="level">1</b></div><div class="chip">⏱ <b id="timer">00:00</b></div></div>
+ </header>
+ <main class="gamebox">
+  <canvas id="game" width="960" height="600" aria-label="محیط بازی GTA 7"></canvas>
+  <div id="toast">برای شروع، دکمه شروع بازی را بزن</div>
+  <section class="overlay" id="mainMenu"><div class="dialog">
+   <div style="font-size:42px">🌃🏙️</div><div class="sub">WELCOME TO THE CITY</div>
+   <h1>GTA <span>7</span></h1><p>به شهر خوش آمدی! در خیابان‌ها حرکت کن، از ساختمان‌ها دوری کن و ۸ کریستال انرژی را پیدا کن.</p>
+   <div class="actions"><button class="primary" id="play">▶ شروع بازی</button><button id="openSettings">⚙ تنظیمات</button></div>
+   <p class="credit">ساخته‌شده با ❤️ توسط <b>ZOOY</b></p>
+  </div></section>
+  <section class="overlay hidden" id="settingsMenu"><div class="dialog">
+   <h2>⚙ تنظیمات بازی</h2><div class="settings">
+    <div class="setting"><label for="soundToggle">صدای بازی</label><input id="soundToggle" type="checkbox" checked></div>
+    <div class="setting"><label for="volume">بلندی صدا</label><input id="volume" type="range" min="0" max="100" value="35"></div>
+    <div class="setting"><label for="quality">کیفیت تصویر</label><select id="quality"><option value="high">بالا</option><option value="medium">متوسط</option><option value="low">سبک</option></select></div>
+    <div class="setting"><label for="vibration">لرزش در موبایل</label><input id="vibration" type="checkbox" checked></div>
+   </div><p class="small">کنترل: کلیدهای WASD یا جهت‌نما · پرش: Space · توقف: Esc</p>
+   <div class="actions"><button class="primary" id="closeSettings">ذخیره و بازگشت</button></div>
+  </div></section>
+  <section class="overlay hidden" id="pauseMenu"><div class="dialog"><h2>⏸ بازی متوقف شد</h2><p>هر وقت آماده بودی ادامه بده.</p><div class="actions"><button class="primary" id="resume">ادامه بازی</button><button id="pauseSettings">⚙ تنظیمات</button><button id="toMenu">منوی اصلی</button></div></div></section>
+  <section class="overlay hidden" id="winMenu"><div class="dialog"><div style="font-size:48px">🏆</div><h2>مأموریت کامل شد!</h2><p>همه کریستال‌ها را پیدا کردی. شهر منتظر ماجراجویی بعدی توست.</p><div class="actions"><button class="primary" id="again">بازی دوباره</button><button id="winMenuBtn">منوی اصلی</button></div></div></section>
+ </main>
+ <div class="below">
+  <div class="panel small">🎮 کامپیوتر: WASD / جهت‌نما برای حرکت، Space برای پرش، Esc برای توقف</div>
+  <div class="controls" aria-label="کنترل لمسی">
+   <span></span><button data-key="ArrowUp">▲</button><span></span>
+   <button data-key="ArrowLeft">◀</button><button data-key="ArrowDown">▼</button><button data-key="ArrowRight">▶</button>
+  </div>
+ </div>
+ <div class="below"><div class="credit">GTA 7 — نسخه مرورگری • <b>MADE BY ZOOY</b></div><button id="pauseBtn">⏸ توقف بازی</button></div>
+</div>
+<script>
+(()=>{
+const $=id=>document.getElementById(id),canvas=$('game'),ctx=canvas.getContext('2d');
+const W=canvas.width,H=canvas.height;
+let state='menu',keys={},px=0,pz=0,vx=0,vz=0,jump=0,jv=0,score=0,frame=0,startTime=0,elapsed=0,lastToast=0;
+let buildings=[],orbs=[],sound=true,volume=.35,quality='high',vibration=true,audioCtx=null;
+const rnd=(a,b)=>a+Math.random()*(b-a);
+const overlays=['mainMenu','settingsMenu','pauseMenu','winMenu'];
+function show(which){overlays.forEach(id=>$(id).classList.toggle('hidden',id!==which))}
+function toast(s){$('toast').textContent=s}
+function city(){
+ buildings=[];
+ for(let x=-5;x<=5;x++)for(let z=3;z<76;z+=4){
+  if(Math.abs(x)<2 && z%8!==3)continue;
+  buildings.push({x:x*3+rnd(-.3,.3),z:z+rnd(-.7,.7),w:rnd(1.1,2),d:rnd(1.2,2),h:rnd(2,7),c:['#34465b','#45536a','#4a5269','#334b5b'][Math.floor(rnd(0,4))]});
+ }
+ orbs=[];
+ for(let i=0;i<8;i++){let o,n=0;do{o={x:rnd(-12,12),z:rnd(7,70),phase:rnd(0,7)};n++}while(n<100&&buildings.some(b=>Math.abs(o.x-b.x)<b.w*.7+.7&&Math.abs(o.z-b.z)<b.d*.7+.7));orbs.push({...o,got:false})}
+}
+function reset(){px=0;pz=0;vx=0;vz=0;jump=0;jv=0;score=0;frame=0;elapsed=0;startTime=performance.now();city();hud()}
+function hud(){$('score').textContent=score;$('level').textContent=pz>40?'2':'1'}
+function beep(freq=600,dur=.12){if(!sound||volume<=0)return;try{audioCtx=audioCtx||new(window.AudioContext||window.webkitAudioContext)();if(audioCtx.state==='suspended')audioCtx.resume();let o=audioCtx.createOscillator(),g=audioCtx.createGain();o.type='sine';o.frequency.value=freq;g.gain.setValueAtTime(volume*.18,audioCtx.currentTime);g.gain.exponentialRampToValueAtTime(.001,audioCtx.currentTime+dur);o.connect(g);g.connect(audioCtx.destination);o.start();o.stop(audioCtx.currentTime+dur)}catch(e){}}
+function project(x,y,z){let depth=z+10,s=390/depth;return{x:W/2+(x-px)*s,y:H*.40+(pz-z)*s+y*s*.9-jump*s*.8,s}}
+function poly(points,color){ctx.fillStyle=color;ctx.beginPath();points.forEach((p,i)=>i?ctx.lineTo(p.x,p.y):ctx.moveTo(p.x,p.y));ctx.closePath();ctx.fill()}
+function drawBuilding(b){
+ let a=project(b.x-b.w/2,0,b.z-b.d/2),c=project(b.x+b.w/2,0,b.z-b.d/2),d=project(b.x+b.w/2,0,b.z+b.d/2),e=project(b.x-b.w/2,0,b.z+b.d/2);
+ let t1=project(b.x-b.w/2,b.h,b.z-b.d/2),t2=project(b.x+b.w/2,b.h,b.z-b.d/2),t3=project(b.x+b.w/2,b.h,b.z+b.d/2),t4=project(b.x-b.w/2,b.h,b.z+b.d/2);
+ poly([a,c,t2,t1],'#273448');poly([c,d,t3,t2],'#202e41');poly([t1,t2,t3,t4],b.c);
+ if(quality!=='low'){
+  ctx.strokeStyle='#92b4bd55';ctx.lineWidth=1;
+  for(let yy=1;yy<b.h;yy+=1.3){let l=project(b.x-b.w/2,yy,b.z-b.d/2-.015),r=project(b.x+b.w/2,yy,b.z-b.d/2-.015);ctx.beginPath();ctx.moveTo(l.x,l.y);ctx.lineTo(r.x,r.y);ctx.stroke()}
+  for(let xx=-b.w/2+.25;xx<b.w/2;xx+=.5)for(let yy=.45;yy<b.h;yy+=1){let p=project(b.x+xx,yy,b.z-b.d/2-.025);ctx.fillStyle=(Math.floor(xx*2+yy)%3===0)?'#e4c978':'#86b4cc';ctx.globalAlpha=.55;ctx.fillRect(p.x-1.6,p.y-2.5,3.2,5);ctx.globalAlpha=1}
+ }
+}
+function draw(){
+ let sky=ctx.createLinearGradient(0,0,0,H);sky.addColorStop(0,'#527c9b');sky.addColorStop(.58,'#a5c1bd');sky.addColorStop(1,'#344e5b');ctx.fillStyle=sky;ctx.fillRect(0,0,W,H);
+ ctx.fillStyle='#ffe2a2';ctx.beginPath();ctx.arc(755,100,35,0,7);ctx.fill();
+ ctx.fillStyle='#4b6261';ctx.fillRect(0,H*.4,W,H*.6);
+ let l=project(-5,0,80),r=project(5,0,80),l2=project(-5,0,0),r2=project(5,0,0);poly([l,r,r2,l2],'#303d4b');
+ for(let z=4;z<85;z+=6){let a=project(0,0,z),b=project(0,0,z+2);ctx.strokeStyle='#e7d69c';ctx.lineWidth=Math.max(1,a.s*.025);ctx.beginPath();ctx.moveTo(a.x,a.y);ctx.lineTo(b.x,b.y);ctx.stroke()}
+ buildings.filter(b=>b.z>pz-9&&b.z<pz+90).sort((a,b)=>b.z-a.z).forEach(drawBuilding);
+ orbs.filter(o=>!o.got).forEach(o=>{let p=project(o.x,.7+Math.sin(frame*.06+o.phase)*.18,o.z),r=Math.max(2,Math.min(18,p.s*.17));ctx.save();if(quality!=='low'){ctx.shadowBlur=22;ctx.shadowColor='#36ffff'}ctx.fillStyle='#73ffff';ctx.beginPath();ctx.arc(p.x,p.y,r,0,7);ctx.fill();ctx.fillStyle='#fff';ctx.beginPath();ctx.arc(p.x-r*.25,p.y-r*.25,r*.28,0,7);ctx.fill();ctx.restore()});
+ let p=project(0,0,0);ctx.save();ctx.translate(p.x,p.y);ctx.fillStyle='#17222e66';ctx.beginPath();ctx.ellipse(0,2,18,6,0,0,7);ctx.fill();ctx.fillStyle='#182a3e';ctx.fillRect(-10,-39-jump*p.s*.8,20,31);ctx.fillStyle='#16c6d5';ctx.fillRect(-12,-37-jump*p.s*.8,24,17);ctx.fillStyle='#d5a77e';ctx.beginPath();ctx.arc(0,-47-jump*p.s*.8,9,0,7);ctx.fill();ctx.fillStyle='#202e42';ctx.fillRect(-8,-57-jump*p.s*.8,16,5);ctx.fillStyle='#fff';ctx.fillRect(-5,-49-jump*p.s*.8,2,2);ctx.fillRect(3,-49-jump*p.s*.8,2,2);ctx.restore();
+ ctx.fillStyle='#111c2cbb';ctx.fillRect(W-155,15,140,110);ctx.strokeStyle='#8de9e9';ctx.strokeRect(W-155,15,140,110);ctx.fillStyle='#809ba8';for(let b of buildings){if(b.z>pz&&b.z<pz+55)ctx.fillRect(W-85+(b.x-px)*3,115-(b.z-pz)*1.5,4,4)}ctx.fillStyle='#4df';ctx.beginPath();ctx.arc(W-85,108,4,0,7);ctx.fill();ctx.fillStyle='#fff';ctx.font='12px Tahoma';ctx.fillText('CITY MAP',W-145,30);
+}
+function tick(now){
+ if(state!=='playing')return;
+ frame++;let f=(keys.KeyW||keys.ArrowUp?1:0)-(keys.KeyS||keys.ArrowDown?1:0),s=(keys.KeyD||keys.ArrowRight?1:0)-(keys.KeyA||keys.ArrowLeft?1:0),m=Math.hypot(f,s)||1;
+ vx+=s/m*.13-vx*.09;vz+=f/m*.13-vz*.09;px+=vx;pz+=vz;px=Math.max(-14,Math.min(14,px));pz=Math.max(0,Math.min(72,pz));
+ if(jump>0||jv>0){jump+=jv;jv-=.55;if(jump<=0){jump=0;jv=0}}
+ for(let b of buildings){if(b.z<pz-1||b.z>pz+2)continue;if(Math.abs(px-b.x)<b.w*.5+.35&&Math.abs(pz-b.z)<b.d*.5+.35){px-=vx*1.6;pz-=vz*1.6;vx=0;vz=0}}
+ for(let o of orbs)if(!o.got&&Math.hypot(o.x-px,o.z-pz)<1.25){o.got=true;score++;hud();beep(650+score*75,.16);toast('💎 کریستال پیدا شد!');if(vibration&&navigator.vibrate)navigator.vibrate(45);if(score===8){state='win';show('winMenu');beep(950,.4);toast('مأموریت کامل شد!');return}}
+ elapsed=(now-startTime)/1000;$('timer').textContent=String(Math.floor(elapsed/60)).padStart(2,'0')+':'+String(Math.floor(elapsed%60)).padStart(2,'0');hud();draw();requestAnimationFrame(tick);
+}
+function start(){reset();state='playing';show('');toast('💎 هر ۸ کریستال را پیدا کن!');beep(520,.12);draw();requestAnimationFrame(tick)}
+function pause(){if(state!=='playing')return;state='paused';show('pauseMenu')}
+function resume(){state='playing';show('');requestAnimationFrame(tick)}
+$('play').onclick=start;$('again').onclick=start;$('openSettings').onclick=()=>{state='settings';show('settingsMenu')};
+$('closeSettings').onclick=()=>{if(state==='settings'){state='menu';show('mainMenu')}else{state='paused';show('pauseMenu')}};
+$('pauseSettings').onclick=()=>{state='settingsPaused';show('settingsMenu')};
+$('resume').onclick=resume;$('pauseBtn').onclick=pause;$('toMenu').onclick=()=>{state='menu';show('mainMenu');toast('به منوی اصلی برگشتی')};$('winMenuBtn').onclick=()=>{state='menu';show('mainMenu')};
+$('soundToggle').onchange=e=>sound=e.target.checked;$('volume').oninput=e=>volume=Number(e.target.value)/100;
+$('quality').onchange=e=>{quality=e.target.value;draw()};$('vibration').onchange=e=>vibration=e.target.checked;
+document.addEventListener('keydown',e=>{if(['Space','ArrowUp','ArrowDown','ArrowLeft','ArrowRight'].includes(e.code))e.preventDefault();keys[e.code]=true;if(e.code==='Space'&&jump===0&&state==='playing')jv=7;if(e.code==='Escape'){if(state==='playing')pause();else if(state==='paused')resume()}});
+document.addEventListener('keyup',e=>keys[e.code]=false);
+document.querySelectorAll('[data-key]').forEach(btn=>{let k=btn.dataset.key;btn.addEventListener('pointerdown',e=>{e.preventDefault();keys[k]=true;btn.setPointerCapture(e.pointerId)});['pointerup','pointercancel','lostpointercapture'].forEach(ev=>btn.addEventListener(ev,()=>keys[k]=false))});
+city();draw();
+})();
+</script>
+</body></html>
